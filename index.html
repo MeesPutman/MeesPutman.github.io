@@ -234,6 +234,35 @@
     #m-book .book-content{width:100%;margin:0; padding-top:180px}
   }
 
+  /* phones: photo menu gets its own row so About fits */
+  @media (max-width:640px){
+    body:not([data-side="music"]):not([data-side="choose"]){--nav-h:96px}
+    body:not([data-side="music"]) .nav{flex-wrap:wrap;align-content:center;row-gap:0}
+    body:not([data-side="music"]) .brand{width:100%}
+    #about{scroll-margin-top:40px}
+    body:not([data-side="music"]) .links.photo{width:100%;margin:0;justify-content:space-between;gap:6px}
+    body:not([data-side="music"]) .links.photo a{font-size:.95rem}
+  }
+
+  /* desktop: music About and Book, photo keeps its shape and fades into black */
+  @media (min-width:901px){
+    #m-about,#m-book{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+      min-height:min(calc(100svh - var(--nav-h)),54vw)}
+    #m-book{min-height:min(75svh,46vw)}
+    #m-about .about-inner{display:block;position:static;width:100%;max-width:none;margin:0}
+    #m-about .about-inner>div:last-child,#m-book .book-content{position:relative;width:auto;max-width:34em;margin:0 0 0 46%;
+      font-size:clamp(16px,.85vw,22px);text-shadow:0 1px 12px rgba(0,0,0,.9)}
+    #m-about .m-about,#m-book .book-content p{max-width:none}
+    #m-about .m-about p,#m-book .book-content p{font-size:1.06em}
+    #m-about .about-photo,#m-book .book-photo{position:absolute;z-index:-1;top:0;bottom:0;left:0;right:auto;height:auto;width:auto;max-width:76%;
+      -webkit-mask-image:linear-gradient(90deg,#000 45%,transparent);mask-image:linear-gradient(90deg,#000 45%,transparent)}
+    #m-about .about-photo{aspect-ratio:4008/3494}
+    #m-book .book-photo{aspect-ratio:2048/1362}
+    #m-about .about-photo img,#m-book .book-photo img{width:100%;height:100%;max-height:none;object-fit:cover;filter:brightness(.7)}
+    #m-about .about-photo::after,#m-book .book-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(#000,transparent 9%,transparent 88%,#000)}
+    #m-book::after{content:none}
+  }
+
   .about{position:relative;z-index:5;background:var(--black);padding:clamp(36px,6vw,80px) var(--pad)}
   .about-inner{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,6vw,88px);align-items:center;max-width:1300px;margin:0 auto}
   .about-photo img{width:auto;max-width:100%;height:auto;max-height:min(72vh,720px);max-height:min(72svh,720px)}
@@ -338,6 +367,7 @@ try{
     <a href="#people" data-page="people" data-i="nav.people">People</a>
     <a href="#street" data-page="street" data-i="nav.street">Street</a>
     <a href="#concert" data-page="concert" data-i="nav.concert">Concert</a>
+    <a href="#home" data-scroll="about" data-i="nav.about">About</a>
     <a href="#contact" data-page="contact" data-i="nav.contact">Contact</a>
     <a href="#music" class="switch" data-i="nav.music">Music</a>
   </div>
@@ -924,7 +954,8 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-scroll]"); if (!a) return;
   e.preventDefault();
   const go = () => { const el = $(a.dataset.scroll); if (el) el.scrollIntoView({ behavior: "smooth" }); };
-  if (page !== "music"){ location.hash = "#music"; setTimeout(go, 150); } else go();
+  const dest = a.getAttribute("href").slice(1);
+  if (page !== dest){ location.hash = "#" + dest; setTimeout(go, 150); } else go();
 });
 
 function applyLang(){
